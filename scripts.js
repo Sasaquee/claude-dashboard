@@ -58,48 +58,50 @@ function getThemeColors() {
   };
 }
 
+function setChartOption(root, path, value) {
+  const keys = path.split('.');
+  let cursor = root;
+  for (let i = 0; i < keys.length - 1; i += 1) {
+    const key = keys[i];
+    if (typeof cursor[key] !== 'object' || cursor[key] === null) {
+      cursor[key] = {};
+    }
+    cursor = cursor[key];
+  }
+  cursor[keys[keys.length - 1]] = value;
+}
+
 function applyChartTheme(chart, colors) {
-  if (!chart || !chart.options) return;
+  if (!chart || !chart.config || !chart.config.options) return;
 
-  chart.options.plugins = chart.options.plugins || {};
-  chart.options.plugins.legend = chart.options.plugins.legend || {};
-  chart.options.plugins.legend.labels = chart.options.plugins.legend.labels || {};
-  chart.options.plugins.legend.labels.color = colors.textSecondary;
+  const options = chart.config.options;
 
-  chart.options.plugins.tooltip = chart.options.plugins.tooltip || {};
-  chart.options.plugins.tooltip.backgroundColor = colors.tooltipBg;
-  chart.options.plugins.tooltip.borderColor = colors.tooltipBorder;
-  chart.options.plugins.tooltip.borderWidth = 1;
-  chart.options.plugins.tooltip.titleColor = '#ffffff';
-  chart.options.plugins.tooltip.bodyColor = '#ffffff';
+  setChartOption(options, 'plugins.legend.labels.color', colors.textSecondary);
+  setChartOption(options, 'plugins.tooltip.backgroundColor', colors.tooltipBg);
+  setChartOption(options, 'plugins.tooltip.borderColor', colors.tooltipBorder);
+  setChartOption(options, 'plugins.tooltip.borderWidth', 1);
+  setChartOption(options, 'plugins.tooltip.titleColor', '#ffffff');
+  setChartOption(options, 'plugins.tooltip.bodyColor', '#ffffff');
 
-  if (chart.options.scales?.r) {
-    chart.options.scales.r.grid = chart.options.scales.r.grid || {};
-    chart.options.scales.r.angleLines = chart.options.scales.r.angleLines || {};
-    chart.options.scales.r.ticks = chart.options.scales.r.ticks || {};
-    chart.options.scales.r.pointLabels = chart.options.scales.r.pointLabels || {};
-    chart.options.scales.r.grid.color = colors.border;
-    chart.options.scales.r.angleLines.color = colors.border;
-    chart.options.scales.r.ticks.color = colors.textSecondary;
-    chart.options.scales.r.pointLabels.color = colors.textSecondary;
+  const scales = options.scales || {};
+
+  if (scales.r) {
+    setChartOption(options, 'scales.r.grid.color', colors.border);
+    setChartOption(options, 'scales.r.angleLines.color', colors.border);
+    setChartOption(options, 'scales.r.ticks.color', colors.textSecondary);
+    setChartOption(options, 'scales.r.pointLabels.color', colors.textSecondary);
   }
 
-  if (chart.options.scales?.x) {
-    chart.options.scales.x.grid = chart.options.scales.x.grid || {};
-    chart.options.scales.x.ticks = chart.options.scales.x.ticks || {};
-    chart.options.scales.x.title = chart.options.scales.x.title || {};
-    chart.options.scales.x.grid.color = colors.border;
-    chart.options.scales.x.ticks.color = colors.textSecondary;
-    chart.options.scales.x.title.color = colors.textSecondary;
+  if (scales.x) {
+    setChartOption(options, 'scales.x.grid.color', colors.border);
+    setChartOption(options, 'scales.x.ticks.color', colors.textSecondary);
+    setChartOption(options, 'scales.x.title.color', colors.textSecondary);
   }
 
-  if (chart.options.scales?.y) {
-    chart.options.scales.y.grid = chart.options.scales.y.grid || {};
-    chart.options.scales.y.ticks = chart.options.scales.y.ticks || {};
-    chart.options.scales.y.title = chart.options.scales.y.title || {};
-    chart.options.scales.y.grid.color = colors.border;
-    chart.options.scales.y.ticks.color = colors.textSecondary;
-    chart.options.scales.y.title.color = colors.textSecondary;
+  if (scales.y) {
+    setChartOption(options, 'scales.y.grid.color', colors.border);
+    setChartOption(options, 'scales.y.ticks.color', colors.textSecondary);
+    setChartOption(options, 'scales.y.title.color', colors.textSecondary);
   }
 
   chart.update('none');
